@@ -1,0 +1,76 @@
+# Builds the Python packages and tests each one on its own system. It does not publish anything.
+# A push tests Linux only. Start it by hand ("Run workflow") to build for every system.
+name: Python packages
+
+on:
+  push:
+    branches: [main]
+    paths: ["python/**", ".github/workflows/python.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: python
+
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python models/prepare.py
+      - run: pip install build
+      - run: |
+          python -m build --wheel models/north --outdir dist
+          python -m build --wheel models/south --outdir dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: models
+          path: python/dist
+          compression-level: 0
+          retention-days: 3
+
+  engine:
+    needs: models
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest"]' || '["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "macos-15-intel", "windows-latest"]') }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        with:
+          working-directory: python
+          manylinux: "2_28"
+          args: --release --out dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: engine-${{ matrix.runner }}
+          path: python/dist/*.whl
+          retention-days: 3
+      - uses: actions/download-artifact@v8
+        with:
+          name: models
+          path: python/dist
+      # Installs the packages the way a user would, then checks them on real speech.
+      - run: pip install --find-links dist "tinyasr-indic[livekit]" pytest
+      - run: python -I tests/fetch_samples.py 3
+      - run: pytest -ra
