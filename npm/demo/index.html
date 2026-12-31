@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech to text demo</title>
+<style>
+  :root { color-scheme: light dark; font: 17px/1.5 system-ui, sans-serif; }
+  body { max-width: 36rem; margin: 0 auto; padding: 1.25rem; }
+  h1 { font-size: 1.4rem; }
+  label { display: block; margin: 1rem 0 .25rem; font-weight: 600; }
+  select, button, input { font: inherit; width: 100%; box-sizing: border-box; min-height: 3rem; }
+  button { margin-top: 1rem; border: 0; border-radius: .6rem; background: #1d5fd1; color: #fff; }
+  button:disabled { opacity: .45; }
+  progress { width: 100%; }
+  #text { min-height: 6rem; margin-top: 1rem; padding: .9rem; border: 1px solid #8886; border-radius: .6rem; font-size: 1.15rem; }
+  #live { opacity: .6; }
+</style>
+</head>
+<body>
+<h1>Speech to text demo</h1>
+<label for="language">1. Language</label>
+<select id="language"></select>
+<button id="load">Load</button>
+<progress id="progress" max="1" value="0" hidden></progress>
+<label for="file">2. Choose a recording</label>
+<input id="file" type="file" accept="audio/*,video/*" disabled>
+<label for="microphone">or speak</label>
+<button id="microphone" disabled>Start microphone</button>
+<p id="status" role="status">Choose a language and tap Load.</p>
+<div id="text" dir="auto" aria-live="polite"><span id="final"></span> <span id="live"></span></div>
+<script type="module">
+import { LANGUAGES, createSTT } from "./dist/index.js";
+
+const $ = (id) => document.getElementById(id);
+const controls = [$("language"), $("load"), $("file"), $("microphone")];
+let stt, microphone;
+
+for (const [code, name] of Object.entries(LANGUAGES)) $("language").add(new Option(name, code));
+$("language").add(new Option("Detect automatically (less reliable)", "auto"));
+
+const say = (message) => ($("status").textContent = message);
+const setText = (final, live = "") => (($("final").textContent = final), ($("live").textContent = live));
+const seconds = (since) => ((performance.now() - since) / 1000).toFixed(1);
+const megabytes = (bytes) => Math.round(bytes / 1e6);
+
+function onProgress({ loaded, total }) {
+  $("progress").hidden = false;
+  if (total) $("progress").value = loaded / total;
+  say(`Downloading: ${megabytes(loaded)}${total ? ` of ${megabytes(total)}` : ""} MB`);
+}
+
+// Runs one task with the controls off, and shows what went wrong if it fails.
+async function run(message, task) {
+  controls.forEach((control) => (control.disabled = true));
+  say(message);
+  try {
+    await task();
+  } catch (error) {
+    say(`Problem: ${error.message}`);
+  }
+  $("progress").hidden = true;
+  $("language").disabled = $("load").disabled = Boolean(microphone);
+  $("file").disabled = !stt || Boolean(microphone);
+  $("microphone").disabled = !stt;
+}
+
+$("load").onclick = () =>
+  run("Loading…", async () => {
+    stt?.close();
+    stt = null;
+    setText("");
+    const start = performance.now();
+    stt = await createSTT({ language: $("language").value, onProgress });
+    say(`Ready in ${seconds(start)} s. Choose a recording or start the microphone.`);
+  });
+
+$("file").onchange = () =>
+  run("Transcribing…", async () => {
+    const [file] = $("file").files;
+    if (!file) return say("No recording chosen.");
+    setText("");
+    const start = performance.now();
+    const { text, language } = await stt.transcribe(file);
+    setText(text);
+    say(text ? `${LANGUAGES[language]}, done in ${seconds(start)} s.` : "No speech found.");
+    $("file").value = "";
+  });
+
+$("microphone").onclick = () =>
+  microphone
+    ? run("Finishing…", async () => {
+        const stopping = microphone;
+        microphone = null;
+        $("microphone").textContent = "Start microphone";
+        await stopping.stop();
+        say("Stopped.");
+      })
+    : run("Starting the microphone…", async () => {
+        let final = "";
+        setText("");
+        microphone = await stt.listen({
+          onText({ text, isFinal }) {
+            if (isFinal) final += `${text} `;
+            setText(final, isFinal ? "" : text);
+          },
+          onError: (error) => say(`Problem: ${error.message}`),
+        });
+        $("microphone").textContent = "Stop microphone";
+        say("Listening. Speak now.");
+      });
+</script>
+</body>
+</html>

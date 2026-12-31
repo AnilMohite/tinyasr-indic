@@ -18,6 +18,8 @@ npx playwright install chromium firefox webkit
 BROWSER=chromium npm test     # or firefox or webkit
 ```
 
+To try the built package on a phone on the same Wi-Fi, run `node demo/serve.mjs` and open the address it shows.
+
 `engine/` is the Rust code. It shares the vendored engine, the resampler and the splitting of recordings with
 `../python`. `src/index.js` runs on the page, and `src/worker.js` does the recognition in the background.
 
