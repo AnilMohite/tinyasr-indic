@@ -1,35 +1,21 @@
-# tinyasr-indic (Python)
+# tinyasr-indic
 
-On-device speech to text for Hindi, Marathi, Urdu, Bengali, Gujarati, Punjabi, Odia, Assamese, Tamil, Telugu, Kannada,
-Malayalam and English, built on Telegram's tinyasr. It includes a plugin for LiveKit Agents.
-
-Not built yet: installing the models with pip, and ready-made packages (you need Rust).
-
-## Set up
-
-Needs [Rust](https://rustup.rs) and [uv](https://docs.astral.sh/uv/), and the models from `../scripts/download-models.sh`.
+Speech to text for Hindi, Marathi, Urdu, Bengali, Gujarati, Punjabi, Odia, Assamese, Tamil, Telugu, Kannada, Malayalam
+and English, that runs on your own machine. No API key, no GPU, and audio is not sent anywhere.
 
 ```bash
-uv venv && uv pip install maturin pytest "livekit-agents>=1.9,<2"
-uv run --no-project maturin develop --release
-export TINYASR_INDIC_MODELS="$PWD/../public/models"   # or pass models_dir=... to STT
+pip install tinyasr-indic
 ```
 
-## LiveKit
+This also installs the models (about 150 MB), so it works offline from then on. Needs Python 3.10 or newer.
 
 ```python
-from livekit.agents import AgentSession, inference
-from tinyasr_indic.livekit import STT
+from tinyasr_indic import STT
 
-session = AgentSession(stt=STT(language="hi"), vad=inference.VAD(), llm=..., tts=...)
+print(STT("hi").transcribe("call.mp3").text)
 ```
 
-Keep a VAD in the session. The Indian language models cannot tell when a speaker has finished, so LiveKit's VAD tells
-the plugin to make the text final. Without it, final text comes only after 1.6 seconds of silence.
-
-The model takes about 0.3 seconds to load, so create `STT` before the call starts, for example in a prewarm function.
-
-## Without a framework
+## Use
 
 ```python
 from tinyasr_indic import STT
@@ -44,7 +30,23 @@ for chunk in phone_audio:                # your audio source: pieces of PCM byte
 stream.flush()                           # the speaker stopped: returns the last final text
 ```
 
-For a complete example that you can run, see `test.py`: `.venv/bin/python test.py call.wav hi`.
+## LiveKit
+
+```bash
+pip install "tinyasr-indic[livekit]"
+```
+
+```python
+from livekit.agents import AgentSession, inference
+from tinyasr_indic.livekit import STT
+
+session = AgentSession(stt=STT(language="hi"), vad=inference.VAD(), llm=..., tts=...)
+```
+
+Keep a VAD in the session. The Indian language models cannot tell when a speaker has finished, so LiveKit's VAD tells
+the plugin to make the text final. Without it, final text comes only after 1.6 seconds of silence.
+
+The model takes about 0.3 seconds to load, so create `STT` before the call starts, for example in a prewarm function.
 
 ## Language detection
 
@@ -66,15 +68,8 @@ points of difference on other audio. "Phone" is the same audio as 8 kHz mu-law.
 | Normal | 10% | 23% | 15% | 13% | 20% | 19% | 19% | 18% | 29% | 20% | 12% | 27% | 11% |
 | Phone | 11% | 27% | 16% | 11% | 20% | 22% | 23% | 21% | 32% | 21% | 12% | 27% | 15% |
 
-To measure again: `python tests/fetch_samples.py`, then `python benchmarks/accuracy.py` (add `--live` to stream).
+## Credits
 
-## Tests
-
-```bash
-uv run --no-project pytest
-```
-
-The tests make their speech with macOS voices, so most are skipped on other systems. They also use the ffmpeg command, and
-Node.js for `test_matches_web_app`, which checks that Python and the web app give the same text.
-
-`vendor/tinyasr` is an unmodified copy of the engine's source (Apache 2.0). `VENDORED_FROM` names the exact version.
+Built on [tinyasr](https://github.com/dkaraush/tinyasr), the speech recognition engine and models from Telegram
+(Apache 2.0), and [Silero VAD](https://github.com/snakers4/silero-vad) (MIT). This is an independent project, not made
+or endorsed by Telegram.

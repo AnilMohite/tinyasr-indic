@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tinyasr-indic-models-north"
+version = "0.1.0"
+description = "Speech models for tinyasr-indic: Hindi, Marathi, Urdu, Bengali, Gujarati, Punjabi, Odia and Assamese, and speech and language detection"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0 AND MIT"
+license-files = ["LICENSE", "NOTICE"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["tinyasr_indic_models_north"]
+artifacts = ["*.gz"] # not in Git, so hatchling would leave them out

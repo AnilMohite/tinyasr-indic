@@ -5,3 +5,4 @@ __pycache__/
 *.pyd
 dist/
 tests/samples/
+models/**/*.gz

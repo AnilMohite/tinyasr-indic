@@ -11,7 +11,7 @@ CHUNK_BYTES = 1280  # 40 ms of 16 kHz 16-bit audio
 
 audio_file = sys.argv[1] if len(sys.argv) > 1 else FOLDER / "tt.wav"
 language = sys.argv[2] if len(sys.argv) > 2 else "hi"
-stt = STT(language, models_dir=FOLDER.parent / "public" / "models")
+stt = STT(language)
 
 print("Complete recording:")
 transcript = stt.transcribe(audio_file)

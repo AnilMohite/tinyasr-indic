@@ -149,9 +149,10 @@ def test_errors(hindi, models_dir, tmp_path, monkeypatch):
         STT("fr", models_dir=models_dir)
     with pytest.raises(ValueError, match="only works with"):
         STT("hi", languages=["hi", "ta"], models_dir=models_dir)
-    with pytest.raises(ValueError, match="Pass models_dir"):
+    monkeypatch.setattr("tinyasr_indic.models.MODEL_PACKAGES", ())
+    with pytest.raises(FileNotFoundError, match="pip install"):
         STT("hi")
-    with pytest.raises(FileNotFoundError, match="Model file is missing"):
+    with pytest.raises(FileNotFoundError, match="is missing from"):
         STT("hi", models_dir=tmp_path)
     with pytest.raises(FileNotFoundError, match="No such audio file"):
         hindi.transcribe(tmp_path / "missing.wav")

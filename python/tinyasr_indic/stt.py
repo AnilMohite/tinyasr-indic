@@ -8,7 +8,7 @@ from typing import BinaryIO
 from ._native import Event, Model, Resampler, Session, Word
 from .audio import SAMPLE_RATE, read_audio, resample
 from .languages import LANGUAGES
-from .models import find_models_dir, load_detector, load_model
+from .models import load_detector, load_model
 
 AUTO = "auto"
 BYTES_PER_SECOND = SAMPLE_RATE * 2
@@ -43,6 +43,8 @@ class STT:
     language: a code from LANGUAGES, or "auto" to detect it. Giving the language is more reliable.
     languages: with "auto", the languages to choose from. The fewer, the more reliable the choice.
 
+    models_dir: a folder with model files, to use instead of the installed ones.
+
     Models are loaded once and shared. One STT can run many streams at the same time.
     """
 
@@ -61,7 +63,7 @@ class STT:
         if unknown or not self.languages:
             raise ValueError(f"Unsupported language: {unknown}. Choose from: {', '.join(LANGUAGES)}")
         self.language = language
-        self._models_dir = find_models_dir(models_dir)
+        self._models_dir = models_dir
         self._threads = threads
         self._detector = load_detector(self._models_dir) if len(self.languages) > 1 else None
         if not self._detector:
@@ -81,7 +83,7 @@ class STT:
         return Stream(self, sample_rate)
 
     def _load_model(self, language: str) -> Model:
-        return load_model(self._models_dir, language, self._threads)
+        return load_model(language, self._models_dir, self._threads)
 
     def _transcribe(self, pcm: bytes, language: str | None, offset: float = 0.0) -> Transcript:
         if language is None:
