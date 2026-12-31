@@ -1,0 +1,71 @@
+# Builds the npm package and tests it in three browsers. It does not publish anything.
+name: npm package
+
+on:
+  push:
+    branches: [main]
+    paths: ["npm/**", "python/src/**", "python/vendor/**", ".github/workflows/npm.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-package-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: npm
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: rustup target add wasm32-unknown-unknown
+      - name: Install wasm-bindgen
+        run: |
+          version=$(sed -n 's/^wasm-bindgen = "=\(.*\)"/\1/p' engine/Cargo.toml)
+          name="wasm-bindgen-$version-x86_64-unknown-linux-musl"
+          curl -sSfL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$version/$name.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
+      - run: npm ci
+      - run: npm run build
+      - run: npm pack
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: npm/*.tgz
+          retention-days: 14
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: npm
+      - run: tar xzf *.tgz --strip-components 1 package/dist
+      - run: npm ci
+      - run: npx playwright install --with-deps "$BROWSER"
+      - run: ../scripts/download-models.sh
+      - run: python3 ../python/tests/fetch_samples.py 3
+      - run: npm test

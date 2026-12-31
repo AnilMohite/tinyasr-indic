@@ -1,0 +1,5 @@
+This package contains tinyasr and tinylid (https://github.com/dkaraush/tinyasr, Apache License 2.0), compiled to
+WebAssembly.
+
+At run time it downloads models: tinyasr and tinylid (Apache License 2.0, trained primarily on YODAS v3 by ESPnet,
+CC BY 3.0) and Silero VAD (https://github.com/snakers4/silero-vad, MIT License).

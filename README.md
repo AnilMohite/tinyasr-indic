@@ -6,6 +6,7 @@ A one-page app that turns speech in Indian languages into text. It uses
 Everything runs in the browser. There is no backend, and audio never leaves your device.
 
 For Python and LiveKit voice agents, see [python/README.md](python/README.md).
+To add speech to text to your own website, see [npm/README.md](npm/README.md).
 
 ## Requirements
 

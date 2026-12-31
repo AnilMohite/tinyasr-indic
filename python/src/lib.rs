@@ -10,9 +10,6 @@ use std::sync::Arc;
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 
-/// Of 0.5, 0.8, 1.2 and 3 s, this lost the least speech on a real phone call, and nothing on FLEURS.
-const DEFAULT_PAUSE: f32 = 0.8;
-
 /// Decodes PCM the way browsers do: each sample divided by 32768.
 fn decode_pcm(pcm: &[u8]) -> PyResult<Vec<f32>> {
     if pcm.len() % 2 != 0 {
@@ -112,7 +109,7 @@ impl Model {
 
     /// Recognizes a complete recording. Sentences are split wherever nobody speaks for `pause` seconds.
     /// `offset` (seconds) is added to every time.
-    #[pyo3(signature = (pcm, language, *, beam = tinyasr::DEFAULT_BEAM, pause = DEFAULT_PAUSE, offset = 0.0))]
+    #[pyo3(signature = (pcm, language, *, beam = tinyasr::DEFAULT_BEAM, pause = segments::DEFAULT_PAUSE, offset = 0.0))]
     fn transcribe(
         &self,
         py: Python<'_>,
