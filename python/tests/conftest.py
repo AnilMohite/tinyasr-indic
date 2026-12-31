@@ -2,13 +2,12 @@ import gzip
 import shutil
 import subprocess
 import wave
-from pathlib import Path
 
 import pytest
 
 from tinyasr_indic._native import LanguageDetector, Model
+from tinyasr_indic.models import _find
 
-MODELS_DIR = Path(__file__).resolve().parents[2] / "public" / "models"
 PACKS = {"hi": "hi-mr-ur", "bn": "gu-bn-pa-si-or-as", "ta": "ta-te-kn-ml", "te": "ta-te-kn-ml", "kn": "ta-te-kn-ml"}
 SENTENCES = {
     "hi": ("Lekha", "नमस्ते, मेरा नाम लेखा है। आज मौसम बहुत अच्छा है और हम बाज़ार जा रहे हैं।"),
@@ -20,17 +19,7 @@ SENTENCES = {
 
 
 def read_model(name):
-    path = MODELS_DIR / name
-    if not path.exists():
-        pytest.skip("models are missing; run ./scripts/download-models.sh")
-    return gzip.decompress(path.read_bytes())
-
-
-@pytest.fixture(scope="session")
-def models_dir():
-    if not (MODELS_DIR / "silero_vad.onnx.gz").exists():
-        pytest.skip("models are missing; run ./scripts/download-models.sh")
-    return MODELS_DIR
+    return gzip.decompress(_find(name, None).read_bytes())
 
 
 @pytest.fixture(scope="session")
@@ -61,10 +50,13 @@ def get_speech(tmp_path_factory):
     """Returns synthetic speech, made with the macOS voices, as 16 kHz mono PCM."""
     if not shutil.which("say"):
         pytest.skip("test speech is made with the macOS 'say' command")
+    installed = subprocess.run(["say", "-v", "?"], capture_output=True, text=True).stdout
     folder = tmp_path_factory.mktemp("speech")
 
     def get(language):
         voice, text = SENTENCES[language]
+        if voice not in installed:
+            pytest.skip(f"the macOS voice {voice} is not installed")
         path = folder / f"{language}.wav"
         if not path.exists():
             command = ["say", "-v", voice, "-o", path, "--data-format=LEI16@16000", text]

@@ -14,8 +14,8 @@ Kind = stt.SpeechEventType
 
 
 @pytest.fixture
-def plugin(models_dir):
-    return STT("hi", models_dir=models_dir)
+def plugin():
+    return STT("hi")
 
 
 def to_frames(pcm, sample_rate=16000):

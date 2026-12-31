@@ -35,6 +35,8 @@ def web_results(get_speech):
     if not shutil.which("node"):
         pytest.skip("needs Node.js")
     script = Path(__file__).with_name("web_transcribe.mjs")
+    if not (script.parents[2] / "public" / "models" / "tinyasr.wasm").exists():
+        pytest.skip("needs the web app's files; run ../scripts/download-models.sh")
 
     def run(language, pcm):
         return subprocess.run(["node", script, language], input=pcm, capture_output=True, timeout=60)

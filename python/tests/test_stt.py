@@ -1,5 +1,6 @@
 import io
 import math
+import shutil
 import struct
 import subprocess
 import wave
@@ -11,11 +12,12 @@ from tinyasr_indic._native import Resampler
 from tinyasr_indic.audio import read_audio, resample
 
 CHUNK_BYTES = 1280  # 40 ms at 16 kHz
+needs_ffmpeg = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs the ffmpeg command")
 
 
 @pytest.fixture
-def hindi(models_dir):
-    return STT("hi", models_dir=models_dir)
+def hindi():
+    return STT("hi")
 
 
 def tone(frequency, sample_rate, seconds=1.0):
@@ -48,6 +50,7 @@ def test_resampling_in_chunks_gives_the_same_audio(sample_rate):
     assert resampler.flush() == b""
 
 
+@needs_ffmpeg
 def test_transcribes_files_and_bytes(hindi, get_speech, tmp_path):
     pcm = get_speech("hi")
     path = tmp_path / "speech.wav"
@@ -65,6 +68,7 @@ def test_transcribes_files_and_bytes(hindi, get_speech, tmp_path):
     assert "मौसम" in hindi.transcribe(io.BytesIO(compressed.read_bytes())).text  # such as an upload
 
 
+@needs_ffmpeg
 @pytest.mark.parametrize("extension", ["m4a", "ogg", "webm", "flac", "mp4"])
 def test_reads_other_formats(get_speech, tmp_path, extension):
     pcm = get_speech("hi")
@@ -81,12 +85,12 @@ def test_short_turns_are_kept(hindi, get_speech):
 
 
 @pytest.mark.parametrize("language", ["hi", "ta", "bn"])
-def test_detects_the_language(models_dir, get_speech, language):
-    stt = STT(models_dir=models_dir)
+def test_detects_the_language(get_speech, language):
+    stt = STT()
     pcm = get_speech(language)
     transcript = stt.transcribe(pcm)
     assert transcript.language == language
-    assert transcript.text == STT(language, models_dir=models_dir).transcribe(pcm).text
+    assert transcript.text == STT(language).transcribe(pcm).text
 
     stream = stt.stream()
     silence = bytes(32000 * 5)
@@ -97,16 +101,16 @@ def test_detects_the_language(models_dir, get_speech, language):
     assert first_word.start == pytest.approx(5 + transcript.words[0].start, abs=0.3)
 
 
-def test_detection_without_speech(models_dir):
-    stt = STT(models_dir=models_dir)
+def test_detection_without_speech():
+    stt = STT()
     transcript = stt.transcribe(bytes(32000))
     assert (transcript.text, transcript.language) == ("", None)
     stream = stt.stream()
     assert stream.push(bytes(32000 * 3)) == stream.flush() == []
 
 
-def test_short_turn_uses_the_best_guess(models_dir, get_speech):
-    stream = STT(languages=["hi", "ta"], models_dir=models_dir).stream()
+def test_short_turn_uses_the_best_guess(get_speech):
+    stream = STT(languages=["hi", "ta"]).stream()
     word = get_speech("hi")[: 32000 * 9 // 10]  # too short to be sure of the language
     results = stream.push(word) + stream.flush()
     assert stream.language is None
@@ -128,6 +132,7 @@ def test_stream_can_be_used_again_after_flush(hindi, get_speech):
     assert stream.flush() == []
 
 
+@needs_ffmpeg
 def test_stream_accepts_phone_audio(hindi, get_speech, tmp_path):
     source = tmp_path / "speech.raw"
     source.write_bytes(get_speech("hi"))
@@ -138,17 +143,17 @@ def test_stream_accepts_phone_audio(hindi, get_speech, tmp_path):
     assert "मौसम" in " ".join(r.text for r in results if r.is_final)
 
 
-def test_every_language_is_in_its_model(models_dir):
+def test_every_language_is_in_its_model():
     for language in LANGUAGES:
-        STT(language, models_dir=models_dir).stream()
+        STT(language).stream()
 
 
-def test_errors(hindi, models_dir, tmp_path, monkeypatch):
+def test_errors(hindi, tmp_path, monkeypatch):
     monkeypatch.delenv("TINYASR_INDIC_MODELS", raising=False)
     with pytest.raises(ValueError, match="Unsupported language"):
-        STT("fr", models_dir=models_dir)
+        STT("fr")
     with pytest.raises(ValueError, match="only works with"):
-        STT("hi", languages=["hi", "ta"], models_dir=models_dir)
+        STT("hi", languages=["hi", "ta"])
     monkeypatch.setattr("tinyasr_indic.models.MODEL_PACKAGES", ())
     with pytest.raises(FileNotFoundError, match="pip install"):
         STT("hi")
