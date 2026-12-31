@@ -1,0 +1,8 @@
+This project contains or downloads work by others:
+
+- tinyasr, tinylid and their models: https://github.com/dkaraush/tinyasr, Apache License 2.0.
+  python/vendor/tinyasr is an unmodified copy of its source. The models were trained primarily on YODAS v3
+  (ESPnet, CC BY 3.0).
+- Silero VAD: https://github.com/snakers4/silero-vad, MIT License.
+
+The accuracy figures were measured on FLEURS by Google (CC BY 4.0), which is not included here.

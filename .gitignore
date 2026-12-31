@@ -1,0 +1,12 @@
+.DS_Store
+public/models/
+.pytest_cache/
+
+# Recordings can contain private conversations
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.webm
+*.flac
+*.mp4
