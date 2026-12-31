@@ -7,12 +7,13 @@ on:
     branches: [main]
     paths: ["python/**", ".github/workflows/python.yml"]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: python-packages-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -69,8 +70,8 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: models
-          path: python/dist
+          path: python/models-dist # on Linux, dist belongs to root, because the engine is built in a container
       # Installs the packages the way a user would, then checks them on real speech.
-      - run: pip install --find-links dist "tinyasr-indic[livekit]" pytest
+      - run: pip install --find-links dist --find-links models-dist "tinyasr-indic[livekit]" pytest
       - run: python -I tests/fetch_samples.py 3
       - run: pytest -ra

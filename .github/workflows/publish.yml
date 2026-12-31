@@ -1,0 +1,45 @@
+# Builds and tests the packages on every system, then publishes them. Start it by hand and choose where to publish.
+# PyPI and TestPyPI trust this file and these environment names, so there is no password or token.
+name: Publish Python packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Where to publish. A version on pypi can never be replaced.
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/python.yml
+
+  publish:
+    needs: build
+    strategy:
+      max-parallel: 1
+      matrix:
+        # The engine comes last, because it needs the other two.
+        include:
+          - { package: models-north, files: "tinyasr_indic_models_north-*" }
+          - { package: models-south, files: "tinyasr_indic_models_south-*" }
+          - { package: engine, files: "tinyasr_indic-*" }
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.site }}-${{ matrix.package }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: all
+          merge-multiple: true
+      - run: mkdir dist && mv all/${{ matrix.files }} dist/ && ls -l dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: ${{ inputs.site == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
+          skip-existing: ${{ inputs.site == 'testpypi' }}
