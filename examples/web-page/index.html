@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech to text</title>
+</head>
+<body>
+<h1>Speech to text</h1>
+<p><label>Choose a recording: <input id="file" type="file" accept="audio/*,video/*" disabled></label></p>
+<p><button id="microphone" disabled>Start microphone</button></p>
+<p id="status" role="status">Loading…</p>
+<p id="text" aria-live="polite"></p>
+
+<script type="module">
+import { createSTT } from "https://cdn.jsdelivr.net/npm/tinyasr-indic@0.1.0/dist/index.js";
+
+const file = document.getElementById("file");
+const button = document.getElementById("microphone");
+const status = document.getElementById("status");
+const output = document.getElementById("text");
+const showError = (error) => (status.textContent = `Problem: ${error.message}`);
+
+let stt;
+let microphone;
+
+try {
+  stt = await createSTT({
+    language: "hi",
+    onProgress: ({ loaded }) => (status.textContent = `Downloading: ${Math.round(loaded / 1e6)} MB`),
+  });
+  status.textContent = "Ready";
+  file.disabled = button.disabled = false;
+} catch (error) {
+  showError(error);
+}
+
+file.onchange = async () => {
+  if (!file.files.length) return;
+  status.textContent = "Transcribing…";
+  try {
+    const { text } = await stt.transcribe(file.files[0]);
+    output.textContent = text;
+    status.textContent = "Done";
+  } catch (error) {
+    showError(error);
+  }
+};
+
+button.onclick = async () => {
+  button.disabled = true;
+  try {
+    if (microphone) {
+      const stopping = microphone;
+      microphone = null;
+      await stopping.stop();
+      status.textContent = "Stopped";
+    } else {
+      let final = "";
+      microphone = await stt.listen({
+        onText({ text, isFinal }) {
+          output.textContent = final + text; // text that is not final may still change
+          if (isFinal) final += `${text} `;
+        },
+        onError: showError,
+      });
+      status.textContent = "Listening…";
+    }
+  } catch (error) {
+    showError(error);
+  }
+  button.textContent = microphone ? "Stop microphone" : "Start microphone";
+  button.disabled = false;
+};
+</script>
+</body>
+</html>

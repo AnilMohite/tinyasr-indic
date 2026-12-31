@@ -7,6 +7,7 @@ Everything runs in the browser. There is no backend, and audio never leaves your
 
 For Python and LiveKit voice agents, see [python/README.md](python/README.md).
 To add speech to text to your own website, see [npm/README.md](npm/README.md).
+For code to copy, see [examples](examples/README.md).
 
 ## Requirements
 
