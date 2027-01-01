@@ -11,11 +11,27 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 readme = "README.md"
 keywords = ["speech-to-text", "asr", "hindi", "tamil", "indian languages", "livekit", "voice-ai"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Natural Language :: Hindi",
+    "Natural Language :: Tamil",
+    "Natural Language :: Telugu",
+    "Natural Language :: Bengali",
+    "Natural Language :: Marathi",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "av>=14",
     "tinyasr-indic-models-north>=0.1,<0.2",
     "tinyasr-indic-models-south>=0.1,<0.2",
 ]
+
+[project.urls]
+Source = "https://github.com/AnilMohite/tinyasr-indic"
+Examples = "https://github.com/AnilMohite/tinyasr-indic/tree/main/examples"
+Issues = "https://github.com/AnilMohite/tinyasr-indic/issues"
 
 [project.optional-dependencies]
 livekit = ["livekit-agents>=1.9,<2"]

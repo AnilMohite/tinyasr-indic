@@ -11,6 +11,9 @@ requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 
+[project.urls]
+Source = "https://github.com/AnilMohite/tinyasr-indic"
+
 [tool.hatch.build.targets.wheel]
 packages = ["tinyasr_indic_models_south"]
 artifacts = ["*.gz"] # not in Git, so hatchling would leave them out
