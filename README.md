@@ -1,13 +1,18 @@
 # tinyasr-indic
 
+| | |
+|---|---|
+| **Demo** | https://anilmohite.github.io/tinyasr-indic/ |
+| **GitHub** | https://github.com/AnilMohite/tinyasr-indic |
+| **Python** | https://pypi.org/project/tinyasr-indic/ |
+| **npm** | https://www.npmjs.com/package/tinyasr-indic |
+
 [![PyPI](https://img.shields.io/pypi/v/tinyasr-indic)](https://pypi.org/project/tinyasr-indic/)
 [![npm](https://img.shields.io/npm/v/tinyasr-indic)](https://www.npmjs.com/package/tinyasr-indic)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 **Free speech to text for Indian languages that runs on your own machine or in the browser.** No API key, no GPU, and
 audio is not sent anywhere.
-
-**[Try it in your browser](https://anilmohite.github.io/tinyasr-indic/)**
 
 Hindi · Marathi · Urdu · Bengali · Gujarati · Punjabi · Odia · Assamese · Tamil · Telugu · Kannada · Malayalam · English
 
