@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "tinyasr-indic"
-version = "0.1.0"
+version = "0.1.1"
 description = "On-device speech to text for Indian languages, built on Telegram's tinyasr"
 requires-python = ">=3.10"
 license = "Apache-2.0"
@@ -29,6 +29,7 @@ dependencies = [
 ]
 
 [project.urls]
+Demo = "https://anilmohite.github.io/tinyasr-indic/"
 Source = "https://github.com/AnilMohite/tinyasr-indic"
 Examples = "https://github.com/AnilMohite/tinyasr-indic/tree/main/examples"
 Issues = "https://github.com/AnilMohite/tinyasr-indic/issues"

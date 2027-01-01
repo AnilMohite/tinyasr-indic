@@ -1,6 +1,6 @@
 {
   "name": "tinyasr-indic",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Speech to text for Indian languages that runs in the browser. No server and no API key.",
   "keywords": ["speech-to-text", "speech-recognition", "asr", "hindi", "tamil", "indian-languages", "webassembly", "offline"],
   "license": "Apache-2.0",

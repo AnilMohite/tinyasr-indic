@@ -3,6 +3,10 @@
 Speech to text for Hindi, Marathi, Urdu, Bengali, Gujarati, Punjabi, Odia, Assamese, Tamil, Telugu, Kannada, Malayalam
 and English, that runs on your own machine. No API key, no GPU, and audio is not sent anywhere.
 
+[Try it in your browser](https://anilmohite.github.io/tinyasr-indic/) ·
+[Examples](https://github.com/AnilMohite/tinyasr-indic/tree/main/examples) ·
+[GitHub](https://github.com/AnilMohite/tinyasr-indic)
+
 ```bash
 pip install tinyasr-indic
 ```

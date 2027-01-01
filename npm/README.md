@@ -3,6 +3,10 @@
 Speech to text for Hindi, Marathi, Urdu, Bengali, Gujarati, Punjabi, Odia, Assamese, Tamil, Telugu, Kannada, Malayalam
 and English, that runs in the browser. No server, no API key, and audio never leaves the user's device.
 
+[Try it in your browser](https://anilmohite.github.io/tinyasr-indic/) ·
+[Examples](https://github.com/AnilMohite/tinyasr-indic/tree/main/examples) ·
+[GitHub](https://github.com/AnilMohite/tinyasr-indic)
+
 ```bash
 npm install tinyasr-indic
 ```

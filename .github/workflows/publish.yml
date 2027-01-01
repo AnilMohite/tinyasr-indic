@@ -42,5 +42,5 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: ${{ inputs.site == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
-          skip-existing: ${{ inputs.site == 'testpypi' }}
-          attestations: false # they would put this repository's name in a public log while it is private
+          # The models rarely change, so their version on PyPI usually stays.
+          skip-existing: ${{ inputs.site == 'testpypi' || matrix.package != 'engine' }}
