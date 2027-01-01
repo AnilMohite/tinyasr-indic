@@ -7,6 +7,8 @@
 **Free speech to text for Indian languages that runs on your own machine or in the browser.** No API key, no GPU, and
 audio is not sent anywhere.
 
+**[Try it in your browser](https://anilmohite.github.io/tinyasr-indic/)**
+
 Hindi · Marathi · Urdu · Bengali · Gujarati · Punjabi · Odia · Assamese · Tamil · Telugu · Kannada · Malayalam · English
 
 ## Python

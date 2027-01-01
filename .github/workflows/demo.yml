@@ -1,0 +1,37 @@
+# Publishes npm/demo at https://anilmohite.github.io/tinyasr-indic/, with the released npm package.
+name: Live demo
+
+on:
+  push:
+    branches: [main]
+    paths: ["npm/demo/index.html", ".github/workflows/demo.yml"]
+  workflow_dispatch: # start it by hand after an npm release
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: demo
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          mkdir site
+          cp npm/demo/index.html site/
+          cd "$RUNNER_TEMP"
+          npm pack tinyasr-indic@latest
+          tar xzf tinyasr-indic-*.tgz -C "$GITHUB_WORKSPACE/site" --strip-components 1 package/dist package/LICENSE package/NOTICE
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

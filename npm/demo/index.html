@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Speech to text demo</title>
+<title>Speech to text for Indian languages</title>
+<meta name="description" content="Free speech to text for 12 Indian languages and English. It runs in your browser, and your audio stays on your device.">
+<meta property="og:title" content="Speech to text for Indian languages">
+<meta property="og:description" content="Free, in your browser, and your audio stays on your device. Try Hindi, Tamil, Telugu, Bengali and more.">
 <style>
   :root { color-scheme: light dark; font: 17px/1.5 system-ui, sans-serif; }
   body { max-width: 36rem; margin: 0 auto; padding: 1.25rem; }
@@ -15,10 +18,12 @@
   progress { width: 100%; }
   #text { min-height: 6rem; margin-top: 1rem; padding: .9rem; border: 1px solid #8886; border-radius: .6rem; font-size: 1.15rem; }
   #live { opacity: .6; }
+  footer { margin-top: 2rem; font-size: .9rem; }
 </style>
 </head>
 <body>
-<h1>Speech to text demo</h1>
+<h1>Speech to text for Indian languages</h1>
+<p>Free, and your audio stays on this device. The first use of a language downloads 32 to 39 MB.</p>
 <label for="language">1. Language</label>
 <select id="language"></select>
 <button id="load">Load</button>
@@ -29,6 +34,12 @@
 <button id="microphone" disabled>Start microphone</button>
 <p id="status" role="status">Choose a language and tap Load.</p>
 <div id="text" dir="auto" aria-live="polite"><span id="final"></span> <span id="live"></span></div>
+<footer>
+  <p>Use it in your own project: <code>npm install tinyasr-indic</code> or <code>pip install tinyasr-indic</code></p>
+  <p><a href="https://github.com/AnilMohite/tinyasr-indic">Code and examples on GitHub</a></p>
+  <p>Built on <a href="https://github.com/dkaraush/tinyasr">tinyasr</a>, the open-source models from Telegram. This is an
+  independent project, not made or endorsed by Telegram.</p>
+</footer>
 <script type="module">
 import { LANGUAGES, createSTT } from "./dist/index.js";
 
